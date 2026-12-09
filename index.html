@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Treasure Hunt: The Mission of Function Composition</title>
+<meta name="claude:search" content="Game edukasi matematika berbasis web untuk SMA kelas 11/12 tentang fungsi komposisi. Pemain menjelajahi pulau, membaca materi, menjawab soal di empat pos, lalu membuka peti harta karun. Tampilan petualangan berwarna cerah; mirip kuis peta harta karun.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Lilita+One&display=swap">
+<style>
+:root{--sea1:#19b5c9;--sea2:#0b6e99;--sand:#fff2cf;--sand2:#f6d98f;--ink:#3a2410;--gold:#ffc21a;--coral:#ff5d4a;--leaf:#2fb36a;--card:#fff8e4;--bad:#e8412f;--good:#1f9d57;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--sea1:#0f8fa0;--sea2:#063a5a}}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;font-family:'Baloo 2','Trebuchet MS',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--sea1),var(--sea2)) fixed;font-size:17px;line-height:1.45}
+h1,h2,h3{font-family:'Lilita One','Baloo 2',Impact,sans-serif;font-weight:400;margin:0;letter-spacing:.5px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+.screen{display:none}.screen.on{display:block}
+.card{background:var(--card);border:4px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 rgba(58,36,16,.85);padding:20px}
+.btn{font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer;background:var(--gold);color:var(--ink);border:4px solid var(--ink);border-radius:16px;padding:10px 22px;box-shadow:0 5px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.big{font-size:1.5rem;padding:14px 30px;background:var(--coral);color:#fff}
+.btn.alt{background:#fff}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+/* intro */
+.hero{text-align:center;color:#fff}
+.hero h1{font-size:clamp(2rem,8vw,3.6rem);line-height:1;text-shadow:0 4px 0 var(--ink),0 0 0 var(--ink);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;color:var(--gold)}
+.hero .sub{font-family:'Lilita One',sans-serif;font-size:clamp(1rem,4vw,1.5rem);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;margin-top:6px}
+.scene{width:100%;max-width:520px;margin:6px auto -10px;display:block}
+.how{text-align:left;color:var(--ink);margin:18px auto 20px}
+.how h3{font-size:1.4rem;margin-bottom:6px}
+.how ol{margin:0;padding-left:22px}
+.bob{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+/* hud */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;font-weight:800;margin-bottom:10px}
+.pill{background:var(--ink);border-radius:999px;padding:4px 16px;display:inline-flex;gap:6px;align-items:center}
+.map{background:var(--sand);border:4px solid var(--ink);border-radius:18px;margin-bottom:16px;box-shadow:0 5px 0 rgba(58,36,16,.85);overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.tag{display:inline-block;background:var(--leaf);color:#fff;border:3px solid var(--ink);border-radius:12px;padding:0 12px;font-weight:800;margin-bottom:8px}
+.card h2{font-size:1.8rem;margin-bottom:10px}
+.m{font-family:'Cambria Math','STIX Two Math',Cambria,'Times New Roman',serif;font-size:1.12em;white-space:nowrap}
+.formula{background:#fff;border:3px dashed var(--ink);border-radius:14px;text-align:center;padding:12px;font-size:1.35rem;margin:12px 0}
+.ex{background:#e6f7ff;border-left:8px solid var(--sea2);border-radius:10px;padding:10px 14px;margin:12px 0}
+.opts{display:grid;gap:12px;margin:16px 0}
+.opt{font:inherit;font-size:1.3rem;text-align:left;cursor:pointer;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:16px;padding:12px 16px;box-shadow:0 4px 0 var(--ink)}
+.opt:hover:not(:disabled){background:var(--sand2)}
+.opt.ok{background:#b8f0cc;border-color:var(--good)}
+.opt.no{background:#ffd0c9;border-color:var(--bad);opacity:.8}
+.opt:disabled{cursor:default}
+.fb{border-radius:14px;padding:12px 16px;margin-top:6px;font-weight:500}
+.fb.ok{background:#d9f7e4;border:3px solid var(--good)}.fb.no{background:#ffe4e0;border:3px solid var(--bad)}
+.fb b{font-weight:800}
+.pop{animation:pop .4s}@keyframes pop{40%{transform:scale(1.04)}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+/* win */
+.chestbox{position:relative;height:210px;text-align:center}
+.chestbox svg{width:240px;height:210px}
+#lid{transform-origin:30px 100px;transition:transform 1s cubic-bezier(.3,1.6,.5,1)}
+.open #lid{transform:rotate(-62deg)}
+#glow{opacity:0;transition:opacity 1s .4s}.open #glow{opacity:1}
+.score{font-family:'Lilita One',sans-serif;font-size:3rem;color:var(--coral);text-align:center;line-height:1.1;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.sum{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.sum li{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 12px}
+.coin{position:fixed;top:-30px;font-size:26px;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.wave{animation:wave 4s ease-in-out infinite alternate}@keyframes wave{to{transform:translateX(-14px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:480px){body{font-size:16px}.card{padding:14px}.opt{font-size:1.15rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- INTRO -->
+<section class="screen on" id="intro">
+  <div class="hero">
+    <h1>TREASURE HUNT</h1>
+    <div class="sub">The Mission of Function Composition</div>
+    <svg class="scene" viewBox="0 0 520 250" role="img" aria-label="Pulau misterius dengan pohon kelapa dan peti harta karun">
+      <g class="wave" opacity=".55"><path d="M0 215q30-14 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0v35H0z" fill="#fff"/></g>
+      <ellipse cx="260" cy="205" rx="215" ry="34" fill="#f6d98f" stroke="#3a2410" stroke-width="5"/>
+      <path d="M95 190q40-80 105-70t120-20q60 10 110 90z" fill="#2fb36a" stroke="#3a2410" stroke-width="5"/>
+      <path d="M150 170q30-40 60-30t70-30q40 0 80 60z" fill="#25975a"/>
+      <g stroke="#3a2410" stroke-width="5" stroke-linejoin="round">
+        <path d="M385 185q-14-50 4-95" fill="none" stroke-width="12"/>
+        <path d="M389 92q-40-30-70-8q35-6 70 8zM389 92q40-34 74-6q-38-4-74 6zM389 92q-5-45-35-50q25 20 35 50zM389 92q16-42 52-44q-32 16-52 44z" fill="#2fb36a"/>
+      </g>
+      <circle cx="383" cy="100" r="7" fill="#8a5a2b" stroke="#3a2410" stroke-width="3"/>
+      <g class="bob"><rect x="205" y="150" width="70" height="42" rx="8" fill="#b8742f" stroke="#3a2410" stroke-width="5"/><path d="M205 162q35-34 70 0v-6q-35-34-70 0z" fill="#d38d3e" stroke="#3a2410" stroke-width="5"/><rect x="233" y="162" width="14" height="16" rx="3" fill="#ffc21a" stroke="#3a2410" stroke-width="3"/></g>
+      <text x="120" y="190" font-size="30">🧭</text><text x="450" y="200" font-size="28">🪙</text>
+      <path d="M130 225q60 12 100-8t110 6" fill="none" stroke="#ff5d4a" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round"/>
+      <text x="438" y="38" font-size="40">☀️</text><text x="60" y="60" font-size="34">⛵</text>
+    </svg>
+  </div>
+  <div class="card how">
+    <h3>Cara bermain</h3>
+    <ol>
+      <li>Ada <b>4 pos</b> di pulau. Selesaikan <b>berurutan</b> dari Pos 1.</li>
+      <li>Di tiap pos, baca <b>materi</b> dulu, lalu buka <b>tantangan</b>.</li>
+      <li>Pilih satu jawaban. Benar = <b>+100 poin</b> dan peta terbuka.</li>
+      <li>Salah? Baca penjelasannya, lalu coba lagi.</li>
+      <li>Selesaikan semua pos untuk membuka <b>peti harta karun</b>!</li>
+    </ol>
+    <div class="row"><button class="btn big" id="start">MULAI PETUALANGAN</button></div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="game">
+  <div class="hud"><span class="pill">📍 Pos <span id="hPos">1</span>/4</span><span class="pill">🪙 <span id="hScore">0</span> poin</span></div>
+  <div class="map" id="map"></div>
+  <div class="card" id="panel"></div>
+</section>
+
+<!-- WIN -->
+<section class="screen" id="win">
+  <div class="card">
+    <div class="chestbox" id="chest">
+      <svg viewBox="0 0 240 210" aria-label="Peti harta karun terbuka">
+        <ellipse cx="120" cy="196" rx="95" ry="10" fill="rgba(0,0,0,.2)"/>
+        <g id="glow"><circle cx="120" cy="80" r="70" fill="#fff3a0" opacity=".7"/><text x="62" y="70" font-size="34">🪙</text><text x="112" y="50" font-size="38">💎</text><text x="154" y="76" font-size="34">🪙</text></g>
+        <rect x="30" y="100" width="180" height="90" rx="12" fill="#b8742f" stroke="#3a2410" stroke-width="6"/>
+        <rect x="30" y="130" width="180" height="14" fill="#ffc21a" stroke="#3a2410" stroke-width="4"/>
+        <rect x="104" y="122" width="32" height="34" rx="6" fill="#ffc21a" stroke="#3a2410" stroke-width="5"/>
+        <g id="lid"><path d="M30 100q0-62 90-62t90 62z" fill="#d38d3e" stroke="#3a2410" stroke-width="6"/><path d="M30 100h180" stroke="#ffc21a" stroke-width="12"/></g>
+      </svg>
+    </div>
+    <h2 style="text-align:center;font-size:2rem">Selamat, Penjelajah Hebat! 🎉</h2>
+    <p style="text-align:center;margin:4px 0">Kamu berhasil menemukan harta karun fungsi komposisi.</p>
+    <div class="score"><span id="fScore">0</span> poin</div>
+    <p style="text-align:center;margin:0" id="fRank"></p>
+    <h3 style="margin-top:16px">Rangkuman materi</h3>
+    <ul class="sum">
+      <li><b>Pos 1:</b> <span class="m">(f ∘ g)(x) = f(g(x))</span>. Fungsi <span class="m">g</span> dikerjakan lebih dulu.</li>
+      <li><b>Pos 2:</b> Untuk nilai komposisi, masukkan <span class="m">x</span> ke fungsi dalam, lalu hasilnya ke fungsi luar.</li>
+      <li><b>Pos 3:</b> Rumus komposisi didapat dengan substitusi. <span class="m">(g ∘ f)(x) = g(f(x))</span>, urutan berpengaruh.</li>
+      <li><b>Pos 4:</b> <span class="m">(f ∘ g ∘ h)(x) = f(g(h(x)))</span>, dikerjakan bertahap dari dalam ke luar.</li>
+    </ul>
+    <div class="row"><button class="btn" id="again">Main lagi</button></div>
+  </div>
+</section>
+</div>
+
+<script>
+const F=s=>'<span class="m">'+s+'</span>';
+const CP=[
+{n:'Mengenal Fungsi Komposisi',ico:'🏝️',
+ mat:`<p><b>Fungsi komposisi</b> adalah penggabungan dua fungsi atau lebih sehingga menghasilkan fungsi baru.</p>
+ <div class="formula m">(f ∘ g)(x) = f(g(x))</div>
+ <p>Dibaca “f bundaran g”. Artinya: kerjakan <b>g</b> dulu, lalu hasilnya dimasukkan ke <b>f</b>.</p>
+ <div class="ex"><b>Contoh:</b> ${F('f(x) = x + 5')} dan ${F('g(x) = 3x')}.<br>${F('(f ∘ g)(x) = f(3x) = 3x + 5')}</div>`,
+ q:`Diketahui ${F('f(x) = 2x + 3')} dan ${F('g(x) = x − 1')}.<br>Tentukan ${F('(f ∘ g)(x)')}!`,
+ o:[['2x + 1',1],['2x + 2',0,'Kurung belum dijabarkan dengan benar. Ingat <span class="m">2(x − 1) = 2x − 2</span>.'],['x + 2',0,'Ini hasil <span class="m">(g ∘ f)(x)</span>, urutannya terbalik.'],['2x − 1',0,'Cek lagi: <span class="m">2(x − 1) + 3</span>, jangan lupa suku +3.']],
+ s:`<span class="m">(f ∘ g)(x) = f(g(x)) = f(x − 1) = 2(x − 1) + 3 = 2x − 2 + 3 = <b>2x + 1</b></span>`},
+{n:'Menentukan Nilai Fungsi Komposisi',ico:'🌴',
+ mat:`<p>Untuk mencari <b>nilai</b> fungsi komposisi, masukkan nilai <b>x</b> ke fungsi yang berada di <b>bagian dalam</b> terlebih dahulu. Hasilnya lalu dimasukkan ke fungsi luar.</p>
+ <div class="formula m">x → g(x) → f(g(x))</div>
+ <div class="ex"><b>Contoh:</b> ${F('f(x) = x + 1')}, ${F('g(x) = 2x')}. Nilai ${F('(f ∘ g)(3)')}:<br>${F('g(3) = 6')}, lalu ${F('f(6) = 7')}.</div>`,
+ q:`Diketahui ${F('f(x) = 3x + 2')} dan ${F('g(x) = x²')}.<br>Tentukan ${F('(f ∘ g)(2)')}!`,
+ o:[['14',1],['64',0,'Itu <span class="m">(g ∘ f)(2)</span>: <span class="m">f(2) = 8</span>, lalu <span class="m">g(8) = 64</span>. Urutannya terbalik.'],['10',0,'Kamu mungkin menghitung <span class="m">3·2 + 2 + 2</span>. Hitung <span class="m">g(2)</span> dulu.'],['16',0,'<span class="m">g(2) = 4</span> sudah benar. Sekarang <span class="m">f(4) = 3·4 + 2</span>.']],
+ s:`<span class="m">g(2) = 2² = 4</span>, lalu <span class="m">f(4) = 3(4) + 2 = <b>14</b></span>`},
+{n:'Menentukan Rumus Fungsi Komposisi',ico:'🌿',
+ mat:`<p>Jika diketahui dua fungsi, rumus komposisinya didapat dengan <b>mensubstitusikan fungsi kedua ke dalam fungsi pertama</b>.</p>
+ <div class="formula m">(g ∘ f)(x) = g(f(x))</div>
+ <p>Hati-hati: urutan penting! Pada umumnya <span class="m">(f ∘ g)(x) ≠ (g ∘ f)(x)</span>.</p>
+ <div class="ex"><b>Contoh:</b> ${F('f(x) = x + 1')}, ${F('g(x) = 2x')}.<br>${F('(g ∘ f)(x) = 2(x + 1) = 2x + 2')}, sedangkan ${F('(f ∘ g)(x) = 2x + 1')}.</div>`,
+ q:`Diketahui ${F('f(x) = x + 4')} dan ${F('g(x) = 2x − 3')}.<br>Tentukan ${F('(g ∘ f)(x)')}!`,
+ o:[['2x + 5',1],['2x + 1',0,'Itu hasil <span class="m">(f ∘ g)(x)</span>. Soal meminta <span class="m">g(f(x))</span>.'],['2x − 1',0,'Substitusi <span class="m">x + 4</span> ke <span class="m">g</span>: <span class="m">2(x + 4) − 3</span>. Jabarkan kurungnya.'],['2x + 11',0,'Tanda −3 jangan berubah jadi +3. <span class="m">2x + 8 − 3</span>.']],
+ s:`<span class="m">(g ∘ f)(x) = g(x + 4) = 2(x + 4) − 3 = 2x + 8 − 3 = <b>2x + 5</b></span>`},
+{n:'Komposisi Tiga Fungsi',ico:'⛰️',
+ mat:`<p>Komposisi tiga fungsi dilakukan <b>bertahap</b>, dari fungsi paling dalam ke paling luar.</p>
+ <div class="formula m">(f ∘ g ∘ h)(x) = f(g(h(x)))</div>
+ <p>Urutan kerja: <b>h</b> dulu, lalu <b>g</b>, terakhir <b>f</b>.</p>
+ <div class="ex"><b>Contoh:</b> ${F('f(x) = x + 1')}, ${F('g(x) = 2x')}, ${F('h(x) = x − 2')}. Untuk ${F('x = 5')}: ${F('h(5) = 3')}, ${F('g(3) = 6')}, ${F('f(6) = 7')}.</div>`,
+ q:`Diketahui ${F('f(x) = 2x')}, ${F('g(x) = x + 3')}, dan ${F('h(x) = x − 1')}.<br>Tentukan ${F('(f ∘ g ∘ h)(2)')}!`,
+ o:[['8',1],['10',0,'Kamu mungkin mulai dari <span class="m">g</span>. Mulai dari <span class="m">h(2)</span> dulu.'],['6',0,'<span class="m">h(2) = 1</span>, <span class="m">g(1) = 4</span>. Jangan lupa langkah terakhir <span class="m">f(4)</span>.'],['14',0,'Ada langkah yang terlewat. Kerjakan satu per satu: <span class="m">h</span>, lalu <span class="m">g</span>, lalu <span class="m">f</span>.']],
+ s:`<span class="m">h(2) = 2 − 1 = 1</span>; <span class="m">g(1) = 1 + 3 = 4</span>; <span class="m">f(4) = 2·4 = <b>8</b></span>`}
+];
+const $=id=>document.getElementById(id);
+let cur=0,score=0,done=0;
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function mapSvg(){
+ const xs=[60,170,280,390];let g='';
+ for(let i=0;i<4;i++){
+  if(i<3)g+=`<line x1="${xs[i]}" y1="62" x2="${xs[i+1]}" y2="62" stroke="${i<done?'#ff5d4a':'#a58b5a'}" stroke-width="6" stroke-linecap="round" ${i<done?'':'stroke-dasharray="2 12"'}/>`;
+ }
+ g+=`<line x1="390" y1="62" x2="465" y2="62" stroke="${done>=4?'#ff5d4a':'#a58b5a'}" stroke-width="6" stroke-linecap="round" ${done>=4?'':'stroke-dasharray="2 12"'}/>`;
+ for(let i=0;i<4;i++){
+  const ok=i<done,now=i===cur&&done<4,fill=ok?'#2fb36a':now?'#ffc21a':'#d9c79a';
+  g+=`<circle cx="${xs[i]}" cy="62" r="24" fill="${fill}" stroke="#3a2410" stroke-width="4"/><text x="${xs[i]}" y="${i>cur&&!ok?70:71}" text-anchor="middle" font-size="${ok?22:20}" font-weight="800" fill="#3a2410" font-family="Baloo 2,sans-serif">${ok?'✓':(i>done?'🔒':i+1)}</text><text x="${xs[i]}" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#3a2410" font-family="Baloo 2,sans-serif">Pos ${i+1}</text>`;
+ }
+ g+=`<text x="482" y="74" text-anchor="middle" font-size="34" ${done>=4?'':'opacity=".45"'}>🧰</text>`;
+ g+=`<text x="14" y="22" font-size="16">🧭</text>`;
+ /* kabut untuk bagian peta yang belum terbuka */
+ const fx=done>=4?9999:xs[Math.min(done,3)]+34;
+ if(done<4)g+=`<rect x="${fx}" y="0" width="${520-fx}" height="120" fill="#fff2cf" opacity=".82"/><text x="${(fx+520)/2}" y="30" text-anchor="middle" font-size="22" opacity=".7">☁️ ☁️</text>`;
+ return `<svg viewBox="0 0 520 120" role="img" aria-label="Peta perjalanan: ${done} dari 4 pos selesai">${g}</svg>`;
+}
+function hud(){$('hPos').textContent=Math.min(cur+1,4);$('hScore').textContent=score;$('map').innerHTML=mapSvg()}
+function materi(){
+ const c=CP[cur];hud();
+ $('panel').innerHTML=`<span class="tag">${c.ico} Pos ${cur+1}: Materi</span><h2>${c.n}</h2>${c.mat}<div class="row"><button class="btn" id="go">Buka Tantangan</button></div>`;
+ $('go').onclick=quiz;
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function quiz(){
+ const c=CP[cur];let tries=0;
+ $('panel').innerHTML=`<span class="tag" style="background:var(--coral)">⚔️ Pos ${cur+1}: Tantangan</span><h2>${c.n}</h2><p style="font-size:1.2rem">${c.q}</p><div class="opts" id="opts"></div><div id="fb" aria-live="polite"></div><div class="row" id="nx"></div>`;
+ const box=$('opts');
+ shuffle(c.o).forEach((o,i)=>{
+  const b=document.createElement('button');b.className='opt';b.innerHTML=`${'ABCD'[i]}. ${F(o[0])}`;
+  b.onclick=()=>{
+   if(o[1]){
+    box.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok','pop');
+    score+=100;done=cur+1;hud();
+    $('fb').innerHTML=`<div class="fb ok pop"><b>Benar! +100 poin 🎉</b><br>Pembahasan: ${c.s}${done<4?'<br>Sebagian peta baru terbuka!':'<br>Semua pos selesai. Peti harta karun menantimu!'}</div>`;
+    $('nx').innerHTML=`<button class="btn" id="nb">${done<4?'Lanjut ke Pos '+(done+1):'Buka Peti Harta Karun'}</button>`;
+    $('nb').onclick=()=>{cur++;if(cur>=4)win();else materi()};
+   }else{
+    tries++;b.disabled=true;b.classList.add('no','shake');
+    $('fb').innerHTML=`<div class="fb no"><b>Belum tepat. Coba lagi ya!</b><br>${o[2]}${tries>=2?'<br><b>Petunjuk:</b> '+c.s.replace(/<b>[^<]*<\/b>/g,'…'):''}</div>`;
+   }
+  };
+  box.appendChild(b);
+ });
+}
+function win(){
+ show('win');$('fScore').textContent=score;
+ $('fRank').textContent=score>=400?'Peringkat: Kapten Harta Karun!':'';
+ const ch=$('chest');ch.classList.remove('open');
+ setTimeout(()=>{ch.classList.add('open');rain()},700);
+}
+function rain(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ for(let i=0;i<28;i++){const c=document.createElement('div');c.className='coin';c.textContent=['🪙','💎','⭐'][i%3];
+  c.style.left=Math.random()*100+'vw';c.style.animationDuration=(2+Math.random()*2.5)+'s';c.style.animationDelay=Math.random()*1.2+'s';
+  document.body.appendChild(c);setTimeout(()=>c.remove(),6500)}
+}
+$('start').onclick=()=>{cur=0;score=0;done=0;show('game');materi()};
+$('again').onclick=()=>{show('intro')};
+</script>
+</body>
+</html>
